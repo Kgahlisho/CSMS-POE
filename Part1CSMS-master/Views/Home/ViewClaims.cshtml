@@ -1,0 +1,277 @@
+﻿@model List<Part1ex.Models.Calculations>
+
+@{
+    ViewData["Title"] = "Submitted Claims";
+}
+
+<div class="container">
+
+    <div class="buttons" style="margin-bottom:1.5rem;">
+        <a class="btn btn-outline" href="@Url.Action("CoordinatorDashboard", "Home")">← Dashboard</a>
+        <button id="filterButton" class="btn btn-info" style="margin-left:auto;">Filter Claims</button>
+    </div>
+
+    <div class="page-header">
+        <h1>Submitted Claims</h1>
+        <p>Review, verify or deny lecturer claims.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No claims have been submitted yet.</div>
+    }
+    else
+    {
+        var pendingClaims = Model.Where(c => c.ClaimStatus == "Pending").ToList();
+        var verifiedClaims = Model.Where(c => c.ClaimStatus == "Verified").ToList();
+        var approvedClaims = Model.Where(c => c.ClaimStatus == "Approved").ToList();
+        var deniedClaims = Model.Where(c => c.ClaimStatus == "Denied").ToList();
+        var selectedStatus = ViewBag.SelectedStatus as string ?? "All";
+
+        @* ── Pending ── *@
+        if ((selectedStatus == "All" || selectedStatus == "Pending") && pendingClaims.Any())
+        {
+            <div class="section-label">New Claims to Verify (@pendingClaims.Count)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Lecturer</th>
+                            <th>Hours</th>
+                            <th>Rate</th>
+                            <th>Total</th>
+                            <th>Documents</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in pendingClaims)
+                        {
+                            <tr>
+                                <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                                <td>@c.Lecturer</td>
+                                <td>@c.HoursWorked h</td>
+                                <td>R @c.HourlyRate</td>
+                                <td><strong>R @c.TotalAmount</strong></td>
+                                <td>@(c.DocumentsUploaded ?? "—")</td>
+                                <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge pending">@c.ClaimStatus</span></td>
+                                <td>
+                                    <button class="btn btn-success btn-sm approve-claim-btn" data-claimid="@c.claimid">Verify</button>
+                                    <button class="btn btn-danger btn-sm reject-claim-btn" data-claimid="@c.claimid">Deny</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @* ── Verified ── *@
+        if ((selectedStatus == "All" || selectedStatus == "Verified") && verifiedClaims.Any())
+        {
+            <div class="section-label">Verified Claims (@verifiedClaims.Count)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Lecturer</th>
+                            <th>Verified By</th>
+                            <th>Hours</th>
+                            <th>Rate</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in verifiedClaims)
+                        {
+                            <tr>
+                                <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                                <td>@c.Lecturer</td>
+                                <td>@(string.IsNullOrEmpty(c.VerifiedBy) ? "—" : c.VerifiedBy)</td>
+                                <td>@c.HoursWorked h</td>
+                                <td>R @c.HourlyRate</td>
+                                <td><strong>R @c.TotalAmount</strong></td>
+                                <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge verified">@c.ClaimStatus</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @* ── Approved ── *@
+        if ((selectedStatus == "All" || selectedStatus == "Approved") && approvedClaims.Any())
+        {
+            <div class="section-label">Approved Claims (@approvedClaims.Count)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Lecturer</th>
+                            <th>Approved By</th>
+                            <th>Hours</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in approvedClaims)
+                        {
+                            <tr>
+                                <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                                <td>@c.Lecturer</td>
+                                <td>@(string.IsNullOrEmpty(c.VerifiedBy) ? "—" : c.VerifiedBy)</td>
+                                <td>@c.HoursWorked h</td>
+                                <td><strong>R @c.TotalAmount</strong></td>
+                                <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge approved">@c.ClaimStatus</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @* ── Denied ── *@
+        if ((selectedStatus == "All" || selectedStatus == "Denied") && deniedClaims.Any())
+        {
+            <div class="section-label">Denied Claims (@deniedClaims.Count)</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Lecturer</th>
+                            <th>Denied By</th>
+                            <th>Hours</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in deniedClaims)
+                        {
+                            <tr>
+                                <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                                <td>@c.Lecturer</td>
+                                <td>@(string.IsNullOrEmpty(c.DeniedBy) ? "—" : c.DeniedBy)</td>
+                                <td>@c.HoursWorked h</td>
+                                <td><strong>R @c.TotalAmount</strong></td>
+                                <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                                <td><span class="badge denied">@c.ClaimStatus</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".approve-claim-btn").forEach(btn => {
+                btn.addEventListener("click", async function () {
+                    const claimId = this.dataset.claimid;
+                    const result = await Swal.fire({
+                        title: "Verify Claim",
+                        text: `Confirm verification of claim #${claimId}?`,
+                        icon: "question",
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, verify",
+                        confirmButtonColor: "#059669"
+                    });
+                    if (!result.isConfirmed) return;
+                    try {
+                        const response = await fetch(`/Home/ApproveClaim`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: `claimid=${claimId}`
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            await Swal.fire("Verified!", `Claim #${claimId} verified.`, "success");
+                            location.reload();
+                        } else { Swal.fire("Error", data.message, "error"); }
+                    } catch { Swal.fire("Error", "Something went wrong.", "error"); }
+                });
+            });
+
+            document.querySelectorAll(".reject-claim-btn").forEach(btn => {
+                btn.addEventListener("click", async function () {
+                    const claimId = this.dataset.claimid;
+                    const result = await Swal.fire({
+                        title: "Deny Claim",
+                        text: `Deny claim #${claimId}?`,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, deny",
+                        confirmButtonColor: "#dc2626"
+                    });
+                    if (!result.isConfirmed) return;
+                    try {
+                        const response = await fetch(`/Home/RejectClaim`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: `claimid=${claimId}`
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            await Swal.fire("Denied!", `Claim #${claimId} denied.`, "success");
+                            location.reload();
+                        } else { Swal.fire("Error", data.message, "error"); }
+                    } catch { Swal.fire("Error", "Something went wrong.", "error"); }
+                });
+            });
+
+            document.getElementById("filterButton").addEventListener("click", async function () {
+                const lecturers = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AllLecturers));
+                const lecturerOptions = { "All": "All" };
+                lecturers.forEach(l => { lecturerOptions[l] = l; });
+
+                const { value: filters } = await Swal.fire({
+                    title: "Filter Claims",
+                    html: `
+                        <label style="display:block;text-align:left;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#718096;margin-bottom:.3rem;">Status</label>
+                        <select id="statusSelect" class="swal2-select" style="margin-bottom:1rem;">
+                            <option value="All">All</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Denied">Denied</option>
+                        </select>
+                        <label style="display:block;text-align:left;font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#718096;margin-bottom:.3rem;">Lecturer</label>
+                        <select id="lecturerSelect" class="swal2-select">
+                            ${Object.keys(lecturerOptions).map(l => `<option value="${l}">${lecturerOptions[l]}</option>`).join('')}
+                        </select>`,
+                    focusConfirm: false,
+                    showCancelButton: true,
+                    confirmButtonText: "Apply Filter",
+                    confirmButtonColor: "#2563eb",
+                    preConfirm: () => ({
+                        status: document.getElementById('statusSelect').value,
+                        lecturer: document.getElementById('lecturerSelect').value
+                    })
+                });
+
+                if (filters) {
+                    window.location.href = `/Home/ViewClaims?status=${filters.status}&lecturer=${filters.lecturer}`;
+                }
+            });
+        });
+    </script>
+}

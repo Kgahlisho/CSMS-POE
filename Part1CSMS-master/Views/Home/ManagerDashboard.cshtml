@@ -1,0 +1,215 @@
+﻿@model List<Part1ex.Models.Calculations>
+
+@{
+    ViewData["Title"] = "Manager Dashboard";
+}
+
+<div class="container">
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    <div class="welcome-banner">
+        <div>
+            <h1>Manager Dashboard</h1>
+            <p>Review verified claims and make final approval decisions.</p>
+        </div>
+    </div>
+
+    @* ── Awaiting Approval ── *@
+    <div class="section-label">Awaiting Approval</div>
+
+    @if (Model == null || !Model.Any(c => c.ClaimStatus == "Verified"))
+    {
+        <div class="alert alert-info">No verified claims awaiting approval.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Verified By</th>
+                        <th>Hours</th>
+                        <th>Rate</th>
+                        <th>Total</th>
+                        <th>Documents</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Where(c => c.ClaimStatus == "Verified"))
+                    {
+                        <tr>
+                            <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                            <td>@c.Lecturer</td>
+                            <td>@(string.IsNullOrEmpty(c.VerifiedBy) ? "—" : c.VerifiedBy)</td>
+                            <td>@c.HoursWorked h</td>
+                            <td>R @c.HourlyRate</td>
+                            <td><strong>R @c.TotalAmount</strong></td>
+                            <td>@(c.DocumentsUploaded ?? "—")</td>
+                            <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge verified">@c.ClaimStatus</span></td>
+                            <td>
+                                <button class="btn btn-success btn-sm approve-claim-btn" data-claimid="@c.claimid">Approve</button>
+                                <button class="btn btn-danger btn-sm reject-claim-btn" data-claimid="@c.claimid">Reject</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* ── Approved ── *@
+    <div class="section-label" style="margin-top:2rem;">Approved Claims</div>
+
+    @if (Model == null || !Model.Any(c => c.ClaimStatus == "Approved"))
+    {
+        <div class="alert alert-info">No approved claims yet.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Verified By</th>
+                        <th>Hours</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Where(c => c.ClaimStatus == "Approved"))
+                    {
+                        <tr>
+                            <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                            <td>@c.Lecturer</td>
+                            <td>@(string.IsNullOrEmpty(c.VerifiedBy) ? "—" : c.VerifiedBy)</td>
+                            <td>@c.HoursWorked h</td>
+                            <td><strong>R @c.TotalAmount</strong></td>
+                            <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge approved">@c.ClaimStatus</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* ── Denied ── *@
+    <div class="section-label" style="margin-top:2rem;">Denied Claims</div>
+
+    @if (Model == null || !Model.Any(c => c.ClaimStatus == "Denied"))
+    {
+        <div class="alert alert-info">No denied claims yet.</div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Lecturer</th>
+                        <th>Verified By</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Where(c => c.ClaimStatus == "Denied"))
+                    {
+                        <tr>
+                            <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@c.claimid</span></td>
+                            <td>@c.Lecturer</td>
+                            <td>@(string.IsNullOrEmpty(c.VerifiedBy) ? "—" : c.VerifiedBy)</td>
+                            <td><strong>R @c.TotalAmount</strong></td>
+                            <td>@c.ClaimDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge denied">@c.ClaimStatus</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".approve-claim-btn").forEach(btn => {
+                btn.addEventListener("click", async function () {
+                    const claimId = this.dataset.claimid;
+                    const result = await Swal.fire({
+                        title: "Approve Claim",
+                        text: `Approve claim #${claimId}?`,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, approve",
+                        confirmButtonColor: "#059669",
+                        reverseButtons: true
+                    });
+                    if (!result.isConfirmed) return;
+                    try {
+                        const res = await fetch(`/Home/ApproveClaimManager`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: `claimid=${claimId}`,
+                            credentials: 'same-origin'
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            await Swal.fire("Approved!", data.message, "success");
+                            location.reload();
+                        } else { Swal.fire("Error", data.message, "error"); }
+                    } catch (err) {
+                        Swal.fire("Error", "Something went wrong.", "error");
+                    }
+                });
+            });
+
+            document.querySelectorAll(".reject-claim-btn").forEach(btn => {
+                btn.addEventListener("click", async function () {
+                    const claimId = this.dataset.claimid;
+                    const result = await Swal.fire({
+                        title: "Reject Claim",
+                        text: `Reject claim #${claimId}?`,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: "Yes, reject",
+                        confirmButtonColor: "#dc2626",
+                        reverseButtons: true
+                    });
+                    if (!result.isConfirmed) return;
+                    try {
+                        const res = await fetch(`/Home/RejectClaimManager`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                            body: `claimid=${claimId}`,
+                            credentials: 'same-origin'
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            await Swal.fire("Rejected!", data.message, "success");
+                            location.reload();
+                        } else { Swal.fire("Error", data.message || "Failed.", "error"); }
+                    } catch { Swal.fire("Error", "A network error occurred.", "error"); }
+                });
+            });
+        });
+    </script>
+}

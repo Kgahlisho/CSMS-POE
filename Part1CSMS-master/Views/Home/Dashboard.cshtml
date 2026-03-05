@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="welcome-banner">
+        <div>
+            <h1>Lecturer Dashboard</h1>
+            <p>Manage and track your claims from one place.</p>
+        </div>
+        <div class="buttons">
+            <a href="@Url.Action("Claims", "Home")" class="btn btn-success">+ New Claim</a>
+            <a href="@Url.Action("Claims_Dashboard", "Home")" class="btn btn-outline" style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3);">View Claims</a>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Quick Actions</h2>
+        </div>
+        <div class="buttons">
+            <a href="@Url.Action("Claims", "Home")" class="btn btn-primary">Submit a Claim</a>
+            <a href="@Url.Action("Claims_Dashboard", "Home")" class="btn btn-outline">Track My Claims</a>
+        </div>
+    </div>
+</div>

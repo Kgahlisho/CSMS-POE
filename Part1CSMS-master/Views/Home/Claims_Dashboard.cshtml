@@ -1,0 +1,200 @@
+﻿@model List<Part1ex.Models.Calculations>
+
+@{
+    ViewData["Title"] = "My Claims";
+    string selected = ViewBag.SelectedStatus ?? "All";
+    var pendingClaims = Model != null ? Model.Where(c => c.ClaimStatus == "Pending").ToList() : new List<Part1ex.Models.Calculations>();
+    var approvedClaims = Model != null ? Model.Where(c => c.ClaimStatus == "Approved").ToList() : new List<Part1ex.Models.Calculations>();
+    var deniedClaims = Model != null ? Model.Where(c => c.ClaimStatus == "Denied").ToList() : new List<Part1ex.Models.Calculations>();
+}
+
+<div class="container">
+
+    <div class="buttons" style="margin-bottom:1.5rem;">
+        <a class="btn btn-outline" href="@Url.Action("Dashboard", "Home")">&#8592; Dashboard</a>
+        <a class="btn btn-success" href="@Url.Action("Claims", "Home")">+ New Claim</a>
+        <button id="filterButton" class="btn btn-info" style="margin-left:auto;">Filter</button>
+    </div>
+
+    <div class="page-header">
+        <h1>My Claims</h1>
+        <p>@(Model != null ? Model.Count : 0) total claim(s) submitted.</p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't submitted any claims yet.
+            <a href="@Url.Action("Claims", "Home")">Submit your first claim</a>
+        </div>
+    }
+    else
+    {
+        @if (selected == "All" || selected == "Pending")
+        {
+            <div class="section-label">Pending (@pendingClaims.Count)</div>
+            @if (pendingClaims.Any())
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Claim ID</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Documents</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < pendingClaims.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@(pendingClaims[i].claimid)</span></td>
+                                    <td><strong>R @(pendingClaims[i].TotalAmount.ToString("0.00"))</strong></td>
+                                    <td>@(pendingClaims[i].ClaimDate.ToString("dd MMM yyyy"))</td>
+                                    <td>@(pendingClaims[i].DocumentsUploaded ?? "&#8212;")</td>
+                                    <td><span class="badge pending">@(pendingClaims[i].ClaimStatus)</span></td>
+                                    <td>
+                                        <button class="btn btn-warning btn-sm edit-claim-btn"
+                                                data-id="@(pendingClaims[i].claimid)"
+                                                data-hours="@(pendingClaims[i].HoursWorked)"
+                                                data-rate="@(pendingClaims[i].HourlyRate)"
+                                                data-doc="@(pendingClaims[i].DocumentsUploaded)">
+                                            Edit
+                                        </button>
+                                        <button class="btn btn-danger btn-sm delete-claim-btn"
+                                                data-id="@(pendingClaims[i].claimid)">
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No pending claims.</div>
+            }
+        }
+
+        @if (selected == "All" || selected == "Approved")
+        {
+            <div class="section-label" style="margin-top:2rem;">Approved (@approvedClaims.Count)</div>
+            @if (approvedClaims.Any())
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Claim ID</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Documents</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < approvedClaims.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@(approvedClaims[i].claimid)</span></td>
+                                    <td><strong>R @(approvedClaims[i].TotalAmount.ToString("0.00"))</strong></td>
+                                    <td>@(approvedClaims[i].ClaimDate.ToString("dd MMM yyyy"))</td>
+                                    <td>@(approvedClaims[i].DocumentsUploaded ?? "&#8212;")</td>
+                                    <td><span class="badge approved">@(approvedClaims[i].ClaimStatus)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No approved claims.</div>
+            }
+        }
+
+        @if (selected == "All" || selected == "Denied")
+        {
+            <div class="section-label" style="margin-top:2rem;">Denied (@deniedClaims.Count)</div>
+            @if (deniedClaims.Any())
+            {
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Claim ID</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Documents</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < deniedClaims.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td><span style="font-family:var(--font-mono);font-size:0.8rem;">#@(deniedClaims[i].claimid)</span></td>
+                                    <td><strong>R @(deniedClaims[i].TotalAmount.ToString("0.00"))</strong></td>
+                                    <td>@(deniedClaims[i].ClaimDate.ToString("dd MMM yyyy"))</td>
+                                    <td>@(deniedClaims[i].DocumentsUploaded ?? "&#8212;")</td>
+                                    <td><span class="badge denied">@(deniedClaims[i].ClaimStatus)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No denied claims.</div>
+            }
+        }
+    }
+
+</div>
+
+<!-- Edit Modal — all behaviour handled by site.js, no JS here -->
+<div class="modal fade" id="editClaimModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Claim</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Claim ID</label>
+                    <input type="text" class="form-control" id="editClaimIdDisplay" readonly style="background:var(--s2,#111827);color:var(--ink-3,#4a5568);border-color:var(--b0);" />
+                    <input type="hidden" id="editClaimId" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Hours Worked</label>
+                    <input type="number" step="0.01" class="form-control" id="editHoursWorked" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Hourly Rate (R)</label>
+                    <input type="number" step="0.01" class="form-control" id="editHourlyRate" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New Document <span style="font-weight:400;color:#a0aec0">(optional)</span></label>
+                    <input type="file" class="form-control" id="editDocument" style="background:var(--s2,#111827);color:var(--ink-2,#8892a4);border-color:var(--b0);" />
+                </div>
+                <div class="text-end">
+                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" id="saveEditBtn">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

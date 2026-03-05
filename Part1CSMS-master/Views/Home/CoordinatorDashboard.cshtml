@@ -1,0 +1,32 @@
+﻿@model List<Part1ex.Models.Calculations>
+
+@{
+    ViewData["Title"] = "Coordinator Dashboard";
+}
+
+<div class="container">
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    <div class="welcome-banner">
+        <div>
+            <h1>Coordinator Dashboard</h1>
+            <p>Welcome, @ViewBag.UserName — review and verify lecturer claims below.</p>
+        </div>
+        <a class="btn btn-outline" style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3);"
+           href="@Url.Action("ViewClaims", "Home")">View Submitted Claims</a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Quick Actions</h2>
+        </div>
+        <div class="buttons">
+            <a class="btn btn-primary" href="@Url.Action("ViewClaims", "Home")">View &amp; Verify Claims</a>
+        </div>
+    </div>
+
+</div>

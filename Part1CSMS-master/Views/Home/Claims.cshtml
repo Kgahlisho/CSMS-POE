@@ -1,0 +1,110 @@
+﻿@model Part1ex.Models.Calculations
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+@{
+    ViewData["Title"] = "Submit Claim";
+}
+
+<div class="container">
+
+    <div class="buttons" style="margin-bottom:1.5rem;">
+        <a class="btn btn-outline" href="@Url.Action("Dashboard", "Home")">← Dashboard</a>
+        <a class="btn btn-outline" href="@Url.Action("Claims_Dashboard", "Home")">View Claims</a>
+    </div>
+
+    <div style="max-width:560px; margin:0 auto;">
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Submit a Claim</h2>
+            </div>
+
+            @if (ViewBag.UploadMessage != null)
+            {
+                <div class="alert alert-success">@ViewBag.UploadMessage</div>
+            }
+            @if (ViewBag.ClaimError != null)
+            {
+                <div class="alert alert-error">@ViewBag.ClaimError</div>
+            }
+            @if (TempData["UploadMessage"] != null)
+            {
+                <div class="alert alert-success">@TempData["UploadMessage"]</div>
+            }
+            @if (TempData["ClaimError"] != null)
+            {
+                <div class="alert alert-error">@TempData["ClaimError"]</div>
+            }
+
+            <form id="claimForm" asp-action="Claims" asp-controller="Home" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="form-group">
+                    <label>Hours Worked</label>
+                    <input type="number" asp-for="HoursWorked" name="HoursWorked"
+                           placeholder="e.g. 40" id="HoursWorked" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Hourly Rate (R)</label>
+                    <input type="number" asp-for="HourlyRate" name="HourlyRate"
+                           placeholder="e.g. 250.00" id="HourlyRate" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Supporting Document <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink-faint)">(optional)</span></label>
+                    <input type="file" name="uploadFile" id="uploadedFile" />
+                </div>
+
+                @if (Model != null && Model.TotalAmount > 0)
+                {
+                    <div class="alert alert-info" style="margin-top:0.5rem;">
+                        Calculated total: <strong>R @Model.TotalAmount.ToString("0.00")</strong>
+                    </div>
+                }
+
+                <div style="margin-top:1.5rem;">
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("claimForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const hours = parseFloat(document.getElementById("HoursWorked").value);
+            const rate  = parseFloat(document.getElementById("HourlyRate").value);
+            const total = (hours * rate).toFixed(2);
+
+            if (isNaN(hours) || isNaN(rate) || hours <= 0 || rate <= 0) {
+                Swal.fire("Invalid Input", "Please enter valid numbers for hours worked and hourly rate.", "error");
+                return;
+            }
+
+            Swal.fire({
+                title: "Confirm Claim",
+                html: `
+                    <p style="margin-bottom:1rem;color:#4a5568;">Please review your claim details:</p>
+                    <table style="width:100%;font-size:0.9rem;border-collapse:collapse;">
+                        <tr><td style="padding:0.4rem 0;color:#718096;">Hours Worked</td><td style="text-align:right;font-weight:600;">${hours}</td></tr>
+                        <tr><td style="padding:0.4rem 0;color:#718096;">Hourly Rate</td><td style="text-align:right;font-weight:600;">R${rate.toFixed(2)}</td></tr>
+                        <tr style="border-top:1px solid #e2e8f0;"><td style="padding:0.6rem 0 0;color:#0f1923;font-weight:700;">Total Amount</td><td style="text-align:right;font-weight:700;color:#2563eb;font-size:1.1rem;">R${total}</td></tr>
+                    </table>`,
+                icon: "info",
+                showCancelButton: true,
+                confirmButtonText: "Confirm & Submit",
+                cancelButtonText: "Review Again",
+                confirmButtonColor: "#2563eb"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    this.submit();
+                }
+            });
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}
